@@ -1,25 +1,29 @@
 
 import express from "express";
+import path from "node:path";
 
 const app = express();
+
 app.use(express.json({ limit: "10mb" }));
-app.use(express.static("."));
+
+app.get("/", (req, res) => {
+  res.sendFile(path.join(process.cwd(), "index.html"));
+});
 
 app.post("/api/tts", async (req, res) => {
   try {
     const apiKey = process.env.GEMINI_API_KEY;
-
     if (!apiKey) {
       return res.status(500).json({
-        error: "API Key belum dipasang di server."
+        error: { message: "API Key belum dipasang di server." }
       });
     }
 
     const { promptText, voiceName } = req.body;
 
-    if (!promptText || !["Aoede", "Puck"].includes(voiceName)) {
+    if (!promptText || !["Kore", "Aoede", "Puck", "Charon", "Zephyr"].includes(voiceName)) {
       return res.status(400).json({
-        error: "Teks atau pilihan suara tidak valid."
+        error: { message: "Teks atau pilihan suara tidak valid." }
       });
     }
 
@@ -32,16 +36,12 @@ app.post("/api/tts", async (req, res) => {
           "x-goog-api-key": apiKey
         },
         body: JSON.stringify({
-          contents: [{
-            parts: [{ text: promptText }]
-          }],
+          contents: [{ parts: [{ text: promptText }] }],
           generationConfig: {
             responseModalities: ["AUDIO"],
             speechConfig: {
               voiceConfig: {
-                prebuiltVoiceConfig: {
-                  voiceName
-                }
+                prebuiltVoiceConfig: { voiceName }
               }
             }
           }
@@ -50,11 +50,10 @@ app.post("/api/tts", async (req, res) => {
     );
 
     const data = await response.json();
-    return res.status(response.status).json(data);
-
+    res.status(response.status).json(data);
   } catch (error) {
-    return res.status(500).json({
-      error: "Gagal menghubungi layanan TTS."
+    res.status(500).json({
+      error: { message: "Gagal menghubungi layanan TTS." }
     });
   }
 });
