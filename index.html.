@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VOXIFY AI – Ultimate TTS</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Konfigurasi Tailwind -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Kustomisasi scrollbar halus */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.55);
+    }
+    /* Animasi equalizer sederhana saat loading/memutar */
+    @keyframes eqPulse {
+      0%, 100% { height: 6px; }
+      50% { height: 22px; }
+    }
+    .eq-bar {
+      animation: eqPulse 0.9s ease-in-out infinite;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.15s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.3s; }
+    .eq-bar:nth-child(4) { animation-delay: 0.45s; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased min-h-screen transition-colors duration-200">
+
+  <!-- Container Utama -->
+  <div class="max-w-3xl mx-auto px-4 py-6 sm:py-10">
+
+    <!-- Header Minimalis -->
+    <header class="flex items-center justify-between gap-4 mb-6 sm:mb-8">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/25 shrink-0">
+          <!-- Ikon Gelombang Suara SVG -->
+          <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m-4-14v10m8-10v10m4-7v4M4 10v4" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
+            VOXIFY AI
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            Ultimate Text to Speech • Natural & Ekspresif
+          </p>
+        </div>
+      </div>
+
+      <!-- Tombol Ganti Tema Terang/Gelap -->
+      <button
+        id="themeToggle"
+        type="button"
+        aria-label="Ganti Tema"
+        class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+      >
+        <svg id="sunIcon" class="w-5 h-5 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+        <svg id="moonIcon" class="w-5 h-5 block dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+        </svg>
+      </button>
+    </header>
+
+    <!-- Pengaturan Suara Utama (Konsistensi Karakter) -->
+    <section class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 mb-5 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <label for="voiceSelect" class="block text-sm font-semibold text-slate-900 dark:text-white">
+            Karakter Suara Utama
+          </label>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Menjaga konsistensi warna suara di seluruh bagian naskah.
+          </p>
+        </div>
+        <select
+          id="voiceSelect"
+          class="w-full sm:w-56 px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        >
+          <option value="Kore" selected>Kore (Tegas & Jernih)</option>
+          <option value="Aoede">Aoede (Hangat & Lembut)</option>
+          <option value="Puck">Puck (Ceria & Dinamis)</option>
+          <option value="Charon">Charon (Dalam & Informatif)</option>
+          <option value="Zephyr">Zephyr (Cerah & Natural)</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Daftar Bagian Naskah (Multi-Segmen) -->
+    <main class="space-y-4 mb-5">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-sm font-semibold text-slate-700 dark:text-slate-300">
+          Naskah per Bagian (<span id="segmentCount">2</span>)
+        </h2>
+        <button
+          id="loadExampleBtn"
+          type="button"
+          class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+        >
+          Muat Contoh Naskah
+        </button>
+      </div>
+
+      <!-- Container Dinamis untuk Setiap Bagian -->
+      <div id="segmentsContainer" class="space-y-4"></div>
+
+      <!-- Tombol Tambah Bagian -->
+      <button
+        id="addSegmentBtn"
+        type="button"
+        class="w-full py-3 px-4 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-500 text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 text-sm font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
+      >
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        Tambah Bagian Baru
+      </button>
+    </main>
+
+    <!-- Tombol Aksi Utama: Generate Audio -->
+    <div class="mb-6">
+      <button
+        id="generateBtn"
+        type="button"
+        class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 active:scale-[0.99] text-white font-semibold text-base shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2.5 transition-all disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+      >
+        <svg id="generateIcon" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span id="generateBtnText">Generate Audio Sekarang</span>
+      </button>
+    </div>
+
+    <!-- Indikator Loading -->
+    <section
+      id="loadingPanel"
+      class="hidden bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-900/60 rounded-2xl p-5 mb-6 shadow-sm"
+    >
+      <div class="flex items-center gap-4">
+        <div class="flex items-end gap-1 h-6 w-7 shrink-0">
+          <span class="eq-bar w-1.5 bg-indigo-500 rounded-full"></span>
+          <span class="eq-bar w-1.5 bg-violet-500 rounded-full"></span>
+          <span class="eq-bar w-1.5 bg-indigo-400 rounded-full"></span>
+          <span class="eq-bar w-1.5 bg-violet-400 rounded-full"></span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p id="loadingStatus" class="text-sm font-semibold text-slate-900 dark:text-white truncate">
+            Menyiapkan proses suara...
+          </p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            Mohon tunggu, AI sedang mengatur intonasi dan jeda alami.
+          </p>
+        </div>
+      </div>
+      <!-- Progress bar -->
+      <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full mt-4 overflow-hidden">
+        <div id="loadingBar" class="h-full bg-gradient-to-r from-indigo-500 to-violet-500 rounded-full transition-all duration-300" style="width: 10%"></div>
+      </div>
+    </section>
+
+    <!-- Panel Error (dengan tombol Coba Lagi) -->
+    <section
+      id="errorPanel"
+      class="hidden bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 rounded-2xl p-4 sm:p-5 mb-6"
+    >
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <div>
+            <h3 class="text-sm font-semibold text-rose-900 dark:text-rose-200">
+              Gagal Membuat Audio
+            </h3>
+            <p id="errorMessage" class="text-xs sm:text-sm text-rose-700 dark:text-rose-300 mt-0.5">
+              Terjadi kesalahan saat menghubungi server AI.
+            </p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            id="browserTtsBtn"
+            type="button"
+            class="px-3.5 py-2 rounded-xl border border-rose-300 dark:border-rose-700 bg-white dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-800 dark:text-rose-200 text-xs sm:text-sm font-medium transition-colors cursor-pointer"
+          >
+            Putar dengan Suara Browser (Alternatif)
+          </button>
+          <button
+            id="retryBtn"
+            type="button"
+            class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-medium transition-colors cursor-pointer"
+          >
+            Coba Lagi
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel Hasil Audio -->
+    <section
+      id="resultPanel"
+      class="hidden bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-900/60 rounded-2xl p-5 shadow-sm"
+    >
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <h3 class="text-sm sm:text-base font-semibold text-slate-900 dark:text-white">
+            Audio Berhasil Dibuat
+          </h3>
+        </div>
+        <span id="audioDurationBadge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
+          --:--
+        </span>
+      </div>
+
+      <!-- Pemutar Audio Native yang Responsif -->
+      <audio id="audioPlayer" controls class="w-full h-11 rounded-xl mb-4"></audio>
+
+      <!-- Tombol Unduh -->
+      <div class="flex flex-col sm:flex-row gap-3">
+        <a
+          id="downloadBtn"
+          download="voxify-ai-tts.wav"
+          class="flex-1 py-3 px-4 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-100 text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Unduh Audio (.WAV)
+        </a>
+      </div>
+    </section>
+
+    <!-- Catatan Keamanan Singkat -->
+    <footer class="mt-8 text-center text-xs text-slate-500 dark:text-slate-500">
+      Ditenagai oleh Gemini AI TTS • Kualitas suara natural, tanpa kunci API yang terekspos di antarmuka.
+    </footer>
+  </div>
+
+  <!-- Toast Notifikasi Ringan -->
+  <div
+    id="toast"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs sm:text-sm font-medium shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 z-50"
+  ></div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI UTAMA & KEAMANAN
+    // =========================================================================
+    // Di lingkungan Canvas / runtime aman, apiKey dikosongkan dan dikelola otomatis.
+    // Untuk deployment backend mandiri, gunakan environment variable GEMINI_API_KEY di server.
+    const apiKey = "";
+    const TTS_MODEL = "gemini-2.5-flash-preview-tts";
+
+    // Daftar 5 Gaya Suara sesuai spesifikasi VOXIFY AI
+    const VOICE_STYLES = [
+      {
+        id: "normal",
+        label: "Normal",
+        desc: "Netral dan natural",
+        instruction: "Bacakan naskah bahasa Indonesia berikut dengan suara yang netral, sangat natural, jelas, dan seperti manusia asli yang berbicara santai. Jangan membaca tanda baca secara literal dan berikan jeda antarkalimat yang alami."
+      },
+      {
+        id: "ceria",
+        label: "Ceria",
+        desc: "Ekspresif & antusias",
+        instruction: "Bacakan naskah bahasa Indonesia berikut dengan nada yang ceria, ekspresif, bersemangat, dan penuh antusiasme seperti pembawa acara yang ramah. Berikan intonasi hidup dan jeda alami."
+      },
+      {
+        id: "puitis",
+        label: "Puitis",
+        desc: "Lembut & penuh penghayatan",
+        instruction: "Bacakan naskah bahasa Indonesia berikut dengan gaya puitis, suara lembut, penuh penghayatan emosional, tempo sedikit lebih pelan, dan jeda dramatis yang menenangkan."
+      },
+      {
+        id: "tegang",
+        label: "Tegang & Serius",
+        desc: "Serius & dramatis",
+        instruction: "Bacakan naskah bahasa Indonesia berikut dengan intonasi yang tegang, serius, berwibawa, dan dramatis. Berikan penekanan pada kata-kata penting dan jeda yang membangun suasana."
+      },
+      {
+        id: "santai",
+        label: "Santai & Lembut",
+        desc: "Tenang, halus & nyaman",
+        instruction: "Bacakan naskah bahasa Indonesia berikut dengan gaya santai, suara halus, tenang, hangat, dan sangat nyaman didengar seperti teman dekat yang sedang bercerita."
+      }
+    ];
+
+    // State Aplikasi
+    let segments = [
+      {
+        id: generateId(),
+        title: "Pembukaan",
+        style: "ceria",
+        text: "Halo semuanya! Selamat datang kembali di cerita hari ini. Ada sesuatu yang sangat menarik yang wajib kamu tahu."
+      },
+      {
+        id: generateId(),
+        title: "Penjelasan",
+        style: "normal",
+        text: "Dengan teknologi suara modern, setiap kalimat kini bisa terdengar jauh lebih hidup, memiliki intonasi alami, dan nyaman didengarkan."
+      }
+    ];
+    let currentAudioUrl = null;
+    let isGenerating = false;
+
+    // Elemen DOM
+    const segmentsContainer = document.getElementById("segmentsContainer");
+    const segmentCountEl = document.getElementById("segmentCount");
+    const addSegmentBtn = document.getElementById("addSegmentBtn");
+    const loadExampleBtn = document.getElementById("loadExampleBtn");
+    const voiceSelect = document.getElementById("voiceSelect");
+    const generateBtn = document.getElementById("generateBtn");
+    const generateBtnText = document.getElementById("generateBtnText");
+    const loadingPanel = document.getElementById("loadingPanel");
+    const loadingStatus = document.getElementById("loadingStatus");
+    const loadingBar = document.getElementById("loadingBar");
+    const errorPanel = document.getElementById("errorPanel");
+    const errorMessage = document.getElementById("errorMessage");
+    const retryBtn = document.getElementById("retryBtn");
+    const browserTtsBtn = document.getElementById("browserTtsBtn");
+    const resultPanel = document.getElementById("resultPanel");
+    const audioPlayer = document.getElementById("audioPlayer");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const audioDurationBadge = document.getElementById("audioDurationBadge");
+    const themeToggle = document.getElementById("themeToggle");
+    const toastEl = document.getElementById("toast");
+
+    // Helper ID unik
+    function generateId() {
+      return "seg_" + Math.random().toString(36).slice(2, 9);
+    }
+
+    // Helper Toast
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove("opacity-0");
+      toastEl.classList.add("opacity-100");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove("opacity-100");
+        toastEl.classList.add("opacity-0");
+      }, 2600);
+    }
+
+    // Tema Terang / Gelap
+    themeToggle.addEventListener("click", () => {
+      document.documentElement.classList.toggle("dark");
+    });
+
+    // =========================================================================
+    // RENDER BAGIAN NASKAH (MULTI-SEGMEN)
+    // =========================================================================
+    function renderSegments() {
+      segmentsContainer.innerHTML = "";
+      segmentCountEl.textContent = segments.length;
+
+      segments.forEach((seg, index) => {
+        const card = document.createElement("div");
+        card.className = "bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm transition-all";
+
+        const styleOptions = VOICE_STYLES.map(s => `
+          <option value="${s.id}" ${seg.style === s.id ? "selected" : ""}>
+            ${s.label} — ${s.desc}
+          </option>
+        `).join("");
+
+        card.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2.5 flex-1 min-w-0">
+              <span class="w-6 h-6 rounded-lg bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 text-xs font-bold flex items-center justify-center shrink-0">
+                ${index + 1}
+              </span>
+              <input
+                type="text"
+                value="${escapeHtml(seg.title)}"
+                placeholder="Nama bagian (mis. Pembukaan)"
+                data-action="title"
+                data-id="${seg.id}"
+                class="w-full bg-transparent text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-b border-indigo-500"
+              />
+            </div>
+
+            <div class="flex items-center gap-2">
+              <select
+                data-action="style"
+                data-id="${seg.id}"
+                class="flex-1 sm:flex-none px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              >
+                ${styleOptions}
+              </select>
+
+              ${segments.length > 1 ? `
+                <button
+                  type="button"
+                  data-action="delete"
+                  data-id="${seg.id}"
+                  title="Hapus bagian ini"
+                  class="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+                >
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              ` : ""}
+            </div>
+          </div>
+
+          <textarea
+            rows="3"
+            data-action="text"
+            data-id="${seg.id}"
+            placeholder="Ketik atau tempel teks untuk bagian ini..."
+            class="w-full px-3.5 py-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y leading-relaxed"
+          >${escapeHtml(seg.text)}</textarea>
+
+          <div class="flex justify-end mt-1.5">
+            <span class="text-[11px] text-slate-400 dark:text-slate-500" data-count-for="${seg.id}">
+              ${seg.text.length} karakter
+            </span>
+          </div>
+        `;
+
+        segmentsContainer.appendChild(card);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Event delegation untuk input di dalam daftar segmen
+    segmentsContainer.addEventListener("input", (e) => {
+      const action = e.target.dataset.action;
+      const id = e.target.dataset.id;
+      if (!action || !id) return;
+
+      const seg = segments.find(s => s.id === id);
+      if (!seg) return;
+
+      if (action === "title") seg.title = e.target.value;
+      if (action === "text") {
+        seg.text = e.target.value;
+        const counter = segmentsContainer.querySelector(`[data-count-for="${id}"]`);
+        if (counter) counter.textContent = `${seg.text.length} karakter`;
+      }
+    });
+
+    segmentsContainer.addEventListener("change", (e) => {
+      const action = e.target.dataset.action;
+      const id = e.target.dataset.id;
+      if (action === "style" && id) {
+        const seg = segments.find(s => s.id === id);
+        if (seg) seg.style = e.target.value;
+      }
+    });
+
+    segmentsContainer.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-action='delete']");
+      if (!btn) return;
+      const id = btn.dataset.id;
+      if (segments.length <= 1) return;
+      segments = segments.filter(s => s.id !== id);
+      renderSegments();
+      showToast("Bagian naskah dihapus");
+    });
+
+    // Tambah bagian baru
+    addSegmentBtn.addEventListener("click", () => {
+      segments.push({
+        id: generateId(),
+        title: `Bagian ${segments.length + 1}`,
+        style: "normal",
+        text: ""
+      });
+      renderSegments();
+      showToast("Bagian baru ditambahkan");
+    });
+
+    // Muat contoh lengkap 4 gaya suara
+    loadExampleBtn.addEventListener("click", () => {
+      segments = [
+        {
+          id: generateId(),
+          title: "Pembukaan",
+          style: "ceria",
+          text: "Selamat pagi teman-teman! Hari ini kita punya kabar yang luar biasa dan sangat sayang untuk dilewatkan."
+        },
+        {
+          id: generateId(),
+          title: "Konflik",
+          style: "tegang",
+          text: "Namun di balik semua itu, ada sebuah misteri besar yang selama ini disembunyikan. Waktu kita hampir habis."
+        },
+        {
+          id: generateId(),
+          title: "Penjelasan",
+          style: "normal",
+          text: "Mari kita lihat faktanya secara perlahan. Setiap keputusan yang diambil hari ini akan menentukan langkah kita selanjutnya."
+        },
+        {
+          id: generateId(),
+          title: "Penutup",
+          style: "santai",
+          text: "Terima kasih sudah mendengarkan sampai akhir. Tarik napas dalam-dalam, dan sampai jumpa di cerita berikutnya."
+        }
+      ];
+      renderSegments();
+      showToast("Contoh naskah 4 bagian dimuat");
+    });
+
+    // =========================================================================
+    // KONVERSI PCM16 -> WAV & PENGGABUNGAN AUDIO
+    // =========================================================================
+    function base64ToUint8Array(base64) {
+      const binaryString = atob(base64);
+      const len = binaryString.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    function createWavBlobFromInt16(pcm16Samples, sampleRate) {
+      const numChannels = 1;
+      const bitsPerSample = 16;
+      const byteRate = (sampleRate * numChannels * bitsPerSample) / 8;
+      const blockAlign = (numChannels * bitsPerSample) / 8;
+      const dataSize = pcm16Samples.length * 2;
+      const buffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buffer);
+
+      // Helper menulis string ASCII
+      const writeString = (offset, string) => {
+        for (let i = 0; i < string.length; i++) {
+          view.setUint8(offset + i, string.charCodeAt(i));
+        }
+      };
+
+      writeString(0, "RIFF");
+      view.setUint32(4, 36 + dataSize, true);
+      writeString(8, "WAVE");
+      writeString(12, "fmt ");
+      view.setUint32(16, 16, true); // PCM chunk size
+      view.setUint16(20, 1, true);  // PCM format
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, byteRate, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, bitsPerSample, true);
+      writeString(36, "data");
+      view.setUint32(40, dataSize, true);
+
+      let offset = 44;
+      for (let i = 0; i < pcm16Samples.length; i++, offset += 2) {
+        view.setInt16(offset, pcm16Samples[i], true);
+      }
+
+      return new Blob([buffer], { type: "audio/wav" });
+    }
+
+    function concatInt16ArraysWithSilence(chunks, sampleRate, silenceSeconds = 0.45) {
+      const silenceSamples = Math.floor(sampleRate * silenceSeconds);
+      let totalLength = 0;
+      chunks.forEach((chunk, idx) => {
+        totalLength += chunk.length;
+        if (idx < chunks.length - 1) totalLength += silenceSamples;
+      });
+
+      const merged = new Int16Array(totalLength);
+      let offset = 0;
+      chunks.forEach((chunk, idx) => {
+        merged.set(chunk, offset);
+        offset += chunk.length;
+        if (idx < chunks.length - 1) {
+          offset += silenceSamples; // Nilai default Int16Array sudah 0 (hening)
+        }
+      });
+      return merged;
+    }
+
+    function formatDuration(seconds) {
+      const mins = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    // =========================================================================
+    // PEMANGGILAN GEMINI TTS API DENGAN EXPONENTIAL BACKOFF
+    // =========================================================================
+    async function fetchWithRetry(url, options, maxRetries = 3) {
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const response = await fetch(url, options);
+          if (response.status === 429 || response.status >= 500) {
+            if (attempt < maxRetries) {
+              await new Promise(res => setTimeout(res, delay));
+              delay *= 2;
+              continue;
+            }
+          }
+          return response;
+        } catch (err) {
+          if (attempt < maxRetries) {
+            await new Promise(res => setTimeout(res, delay));
+            delay *= 2;
+            continue;
+          }
+          throw err;
+        }
+      }
+    }
+
+    async function synthesizeSegmentAudio(text, styleId, voiceName) {
+      const styleObj = VOICE_STYLES.find(s => s.id === styleId) || VOICE_STYLES[0];
+      const promptText = `${styleObj.instruction}\n\nNaskah:\n"${text.trim()}"`;
+
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${TTS_MODEL}:generateContent?key=${apiKey}`;
+
+      const payload = {
+        contents: [{
+          parts: [{ text: promptText }]
+        }],
+        generationConfig: {
+          responseModalities: ["AUDIO"],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: {
+                voiceName: voiceName
+              }
+            }
+          }
+        },
+        model: TTS_MODEL
+      };
+
+      const response = await fetchWithRetry(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        let detail = "";
+        try {
+          const errData = await response.json();
+          detail = errData?.error?.message || "";
+        } catch (_) {}
+
+        const lowerDetail = detail.toLowerCase();
+        if (response.status === 403 || lowerDetail.includes("permission denied")) {
+          const permErr = new Error(
+            "Akses Gemini TTS ditolak (HTTP 403 / Permission Denied). Pemutaran dialihkan otomatis ke Suara Browser (id-ID) agar naskah tetap dibacakan berurutan. Catatan: audio fallback browser hanya untuk diputar langsung dan tidak dapat diunduh sebagai file WAV atau MP3."
+          );
+          permErr.isPermissionDenied = true;
+          throw permErr;
+        }
+
+        throw new Error(detail || `Permintaan gagal (kode ${response.status}).`);
+      }
+
+      const result = await response.json();
+      const part = result?.candidates?.[0]?.content?.parts?.[0];
+      const audioData = part?.inlineData?.data;
+      const mimeType = part?.inlineData?.mimeType || "";
+
+      if (!audioData || !mimeType.startsWith("audio/")) {
+        throw new Error("Respons AI tidak mengembalikan data audio yang valid.");
+      }
+
+      // Ambil sample rate dari mimeType (default 24000 Hz jika tidak disebutkan)
+      const rateMatch = mimeType.match(/rate=(\d+)/);
+      const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+      const rawBytes = base64ToUint8Array(audioData);
+      const pcm16 = new Int16Array(rawBytes.buffer);
+
+      if (pcm16.length === 0) {
+        throw new Error("Data audio yang diterima kosong.");
+      }
+
+      return { pcm16, sampleRate };
+    }
+
+    // =========================================================================
+    // PROSES UTAMA: GENERATE SEMUA BAGIAN & GABUNGKAN
+    // =========================================================================
+    async function handleGenerateAll() {
+      if (isGenerating) return;
+
+      // Validasi teks
+      const validSegments = segments.filter(s => s.text && s.text.trim().length > 0);
+      if (validSegments.length === 0) {
+        showError("Mohon masukkan teks minimal pada satu bagian sebelum membuat audio.");
+        return;
+      }
+
+      isGenerating = true;
+      generateBtn.disabled = true;
+      generateBtnText.textContent = "Sedang Memproses...";
+      errorPanel.classList.add("hidden");
+      resultPanel.classList.add("hidden");
+      loadingPanel.classList.remove("hidden");
+      loadingBar.style.width = "10%";
+
+      try {
+        const voiceName = voiceSelect.value;
+        const pcmChunks = [];
+        let outputSampleRate = 24000;
+
+        for (let i = 0; i < validSegments.length; i++) {
+          const seg = validSegments[i];
+          const progress = Math.round(((i) / validSegments.length) * 85) + 10;
+          loadingBar.style.width = `${progress}%`;
+          loadingStatus.textContent = `Memproses bagian ${i + 1} dari ${validSegments.length}: "${seg.title || "Bagian"}"...`;
+
+          const { pcm16, sampleRate } = await synthesizeSegmentAudio(seg.text, seg.style, voiceName);
+          outputSampleRate = sampleRate;
+          pcmChunks.push(pcm16);
+        }
+
+        loadingBar.style.width = "95%";
+        loadingStatus.textContent = "Menggabungkan audio dengan jeda alami...";
+
+        const mergedPcm = concatInt16ArraysWithSilence(pcmChunks, outputSampleRate, 0.45);
+        const wavBlob = createWavBlobFromInt16(mergedPcm, outputSampleRate);
+
+        if (wavBlob.size <= 44) {
+          throw new Error("Hasil penggabungan audio kosong. Silakan coba lagi.");
+        }
+
+        // Bersihkan URL sebelumnya jika ada
+        if (currentAudioUrl) {
+          URL.revokeObjectURL(currentAudioUrl);
+        }
+        currentAudioUrl = URL.createObjectURL(wavBlob);
+
+        audioPlayer.src = currentAudioUrl;
+        downloadBtn.href = currentAudioUrl;
+
+        const durationSec = mergedPcm.length / outputSampleRate;
+        audioDurationBadge.textContent = `Durasi ${formatDuration(durationSec)}`;
+
+        loadingBar.style.width = "100%";
+        loadingPanel.classList.add("hidden");
+        resultPanel.classList.remove("hidden");
+        showToast("Audio berhasil dibuat!");
+      } catch (err) {
+        loadingPanel.classList.add("hidden");
+        showError(err?.message || "Gagal membuat audio. Periksa koneksi Anda dan coba lagi.");
+        // Otomatis jalankan fallback suara browser saat HTTP 403 / permission denied
+        if (err?.isPermissionDenied) {
+          playWithBrowserTts(true);
+        }
+      } finally {
+        isGenerating = false;
+        generateBtn.disabled = false;
+        generateBtnText.textContent = "Generate Audio Sekarang";
+      }
+    }
+
+    function showError(msg) {
+      errorMessage.textContent = msg;
+      errorPanel.classList.remove("hidden");
+    }
+
+    // =========================================================================
+    // ALTERNATIF: WEB SPEECH API (SUARA BROWSER) SAAT GEMINI API 403 / ERROR
+    // =========================================================================
+    let isBrowserSpeaking = false;
+    let speechTimer = null;
+
+    function getBrowserVoiceParams(styleId) {
+      switch (styleId) {
+        case "ceria":
+          return { pitch: 1.18, rate: 1.12, volume: 1.0, pauseMs: 350, sentencePauseMs: 180 };
+        case "puitis":
+          return { pitch: 0.94, rate: 0.86, volume: 0.92, pauseMs: 750, sentencePauseMs: 360 };
+        case "tegang":
+          return { pitch: 0.82, rate: 0.92, volume: 1.0, pauseMs: 600, sentencePauseMs: 300 };
+        case "santai":
+          return { pitch: 0.96, rate: 0.88, volume: 0.94, pauseMs: 650, sentencePauseMs: 280 };
+        case "normal":
+        default:
+          return { pitch: 1.0, rate: 1.0, volume: 1.0, pauseMs: 450, sentencePauseMs: 220 };
+      }
+    }
+
+    function splitIntoSentences(text) {
+      const cleaned = text.replace(/\s+/g, " ").trim();
+      if (!cleaned) return [];
+      const matches = cleaned.match(/[^.!?…]+[.!?…]*/g);
+      return matches ? matches.map(s => s.trim()).filter(Boolean) : [cleaned];
+    }
+
+    function findIndonesianVoice() {
+      if (!("speechSynthesis" in window)) return Promise.resolve(null);
+
+      const pickVoice = (voices) => {
+        if (!voices || voices.length === 0) return null;
+        return (
+          voices.find(v => v.lang && v.lang.toLowerCase().startsWith("id")) ||
+          voices.find(v => v.name && v.name.toLowerCase().includes("indonesia")) ||
+          null
+        );
+      };
+
+      const existing = window.speechSynthesis.getVoices();
+      const found = pickVoice(existing);
+      if (found || existing.length > 0) {
+        return Promise.resolve(found);
+      }
+
+      return new Promise(resolve => {
+        let resolved = false;
+        const finish = () => {
+          if (resolved) return;
+          resolved = true;
+          window.speechSynthesis.removeEventListener("voiceschanged", onVoicesChanged);
+          resolve(pickVoice(window.speechSynthesis.getVoices()));
+        };
+        const onVoicesChanged = () => finish();
+        window.speechSynthesis.addEventListener("voiceschanged", onVoicesChanged);
+        setTimeout(finish, 1200);
+      });
+    }
+
+    function stopBrowserSpeech() {
+      if (speechTimer) {
+        clearTimeout(speechTimer);
+        speechTimer = null;
+      }
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      isBrowserSpeaking = false;
+      browserTtsBtn.textContent = "Putar dengan Suara Browser (Alternatif)";
+    }
+
+    async function playWithBrowserTts(isAutoFallback = false) {
+      if (!("speechSynthesis" in window)) {
+        showToast("Browser Anda tidak mendukung fitur suara bawaan (Web Speech API).");
+        return;
+      }
+
+      if (isBrowserSpeaking && !isAutoFallback) {
+        stopBrowserSpeech();
+        showToast("Pemutaran suara browser dihentikan.");
+        return;
+      }
+
+      const validSegments = segments.filter(s => s.text && s.text.trim().length > 0);
+      if (validSegments.length === 0) {
+        showToast("Tidak ada teks untuk dibacakan.");
+        return;
+      }
+
+      stopBrowserSpeech();
+      isBrowserSpeaking = true;
+      browserTtsBtn.textContent = "Hentikan Suara Browser";
+
+      const idVoice = await findIndonesianVoice();
+      if (!isBrowserSpeaking) return;
+
+      // Bangun antrean per kalimat dari seluruh bagian naskah
+      const queue = [];
+      validSegments.forEach((seg, segIdx) => {
+        const params = getBrowserVoiceParams(seg.style);
+        const sentences = splitIntoSentences(seg.text);
+        sentences.forEach((sentence, sentIdx) => {
+          const isLastSentenceInSegment = sentIdx === sentences.length - 1;
+          const isLastSegment = segIdx === validSegments.length - 1;
+          let delayAfter = params.sentencePauseMs;
+          if (isLastSentenceInSegment) {
+            delayAfter = isLastSegment ? 0 : params.pauseMs;
+          }
+          queue.push({
+            text: sentence,
+            pitch: params.pitch,
+            rate: params.rate,
+            volume: params.volume,
+            delayAfter
+          });
+        });
+      });
+
+      let idx = 0;
+      const speakNext = () => {
+        if (!isBrowserSpeaking || idx >= queue.length) {
+          stopBrowserSpeech();
+          if (idx >= queue.length && queue.length > 0) {
+            showToast("Seluruh bagian naskah selesai dibacakan.");
+          }
+          return;
+        }
+
+        const item = queue[idx++];
+        const utterance = new SpeechSynthesisUtterance(item.text);
+        utterance.lang = "id-ID";
+        if (idVoice) utterance.voice = idVoice;
+        utterance.pitch = item.pitch;
+        utterance.rate = item.rate;
+        utterance.volume = item.volume;
+
+        utterance.onend = () => {
+          if (!isBrowserSpeaking) return;
+          if (item.delayAfter > 0) {
+            speechTimer = setTimeout(speakNext, item.delayAfter);
+          } else {
+            speakNext();
+          }
+        };
+
+        utterance.onerror = (event) => {
+          if (event?.error === "canceled" || event?.error === "interrupted") return;
+          stopBrowserSpeech();
+          showToast("Gagal memutar suara browser.");
+        };
+
+        window.speechSynthesis.speak(utterance);
+      };
+
+      speakNext();
+      showToast(
+        isAutoFallback
+          ? "Dialihkan otomatis ke suara browser (id-ID)..."
+          : "Memutar naskah dengan suara browser (id-ID)..."
+      );
+    }
+
+    generateBtn.addEventListener("click", () => {
+      stopBrowserSpeech();
+      handleGenerateAll();
+    });
+    retryBtn.addEventListener("click", () => {
+      stopBrowserSpeech();
+      handleGenerateAll();
+    });
+    browserTtsBtn.addEventListener("click", () => playWithBrowserTts(false));
+
+    // Inisialisasi awal
+    renderSegments();
+  </script>
+</body>
+</html>
